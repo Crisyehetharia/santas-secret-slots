@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa's Secret Slots — Confidential Gaming on Zama FHEVM</title>
+  <meta name="description" content="A Christmas slot machine where every spin result and score stays encrypted on-chain with Zama FHEVM. Only you can reveal your result." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎅</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="snow" aria-hidden="true"></div>
+  <div id="lights" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="santa-big" aria-hidden="true">🎅</div>
+    <h1>Santa's <span class="gold">Secret</span> Slots</h1>
+    <p class="tagline">
+      The slot machine that keeps your luck <strong>secret</strong>.
+      Every spin is computed under Fully Homomorphic Encryption on
+      <strong>Zama FHEVM</strong> (Sepolia) — the reels and your score stay
+      encrypted on-chain, and only you can reveal them.
+    </p>
+    <div class="badges" aria-label="Game facts">
+      <span class="badge">🔐 FHE-encrypted results</span>
+      <span class="badge">⛓️ Ethereum Sepolia</span>
+      <span class="badge">🎄 Zama Developer Program · Season 5</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Wallet / network bar -->
+    <section class="wallet-bar" aria-label="Wallet and network">
+      <button id="connectBtn" type="button" aria-label="Connect MetaMask wallet">
+        🦊 Connect Wallet
+      </button>
+      <span id="networkBadge" class="net-badge" role="status">Network: not connected</span>
+      <span id="totalSpins" class="net-badge" role="status">Total spins: —</span>
+    </section>
+
+    <!-- Slot machine -->
+    <section class="machine" aria-label="Slot machine">
+      <div class="machine-top" aria-hidden="true">🎄 ⭐ 🎁 ⭐ 🎄</div>
+      <div class="reels" role="img" aria-label="Three slot reels">
+        <div class="reel" id="reel0"><span class="symbol">🎅</span></div>
+        <div class="reel" id="reel1"><span class="symbol">🦌</span></div>
+        <div class="reel" id="reel2"><span class="symbol">🎄</span></div>
+      </div>
+      <div class="payline" aria-hidden="true"></div>
+      <p id="resultBanner" class="result-banner" aria-live="polite"></p>
+
+      <div class="controls">
+        <button id="spinBtn" type="button" class="spin-btn" aria-label="Spin on-chain with encrypted result" disabled>
+          🎰 SPIN (on-chain)
+        </button>
+        <button id="demoBtn" type="button" class="demo-btn" aria-label="Try a local demo spin">
+          ✨ Try demo spin
+        </button>
+      </div>
+      <p class="demo-note">
+        Demo simulation — real spins run encrypted on Sepolia.
+        The demo runs entirely in your browser and never touches the chain.
+      </p>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Encrypted result -->
+    <section class="panel" aria-labelledby="resultTitle">
+      <h2 id="resultTitle">🔐 Your encrypted result</h2>
+      <p class="panel-hint">
+        After a spin, the contract stores only encrypted handles
+        (<code>euint8</code> reels, <code>euint32</code> prize). Nobody — not even
+        Santa — can read them. Sign once with your wallet to decrypt them
+        locally via the Zama relayer.
+      </p>
+      <dl class="handles">
+        <div><dt>Reel 1 handle</dt><dd id="handleReel0" class="handle">—</dd></div>
+        <div><dt>Reel 2 handle</dt><dd id="handleReel1" class="handle">—</dd></div>
+        <div><dt>Reel 3 handle</dt><dd id="handleReel2" class="handle">—</dd></div>
+        <div><dt>Prize handle</dt><dd id="handlePrize" class="handle">—</dd></div>
+      </dl>
+      <button id="revealBtn" type="button" aria-label="Reveal my encrypted spin result" disabled>
+        🎁 Reveal my result
+      </button>
+      <p id="revealedResult" class="revealed" aria-live="polite"></p>
+    </section>
+
+    <!-- Encrypted score -->
+    <section class="panel" aria-labelledby="scoreTitle">
+      <h2 id="scoreTitle">🏆 Your encrypted score</h2>
+      <p class="panel-hint">
+        Your total score accumulates under encryption too. The chain only
+        ever sees this handle:
+      </p>
+      <p id="scoreHandle" class="handle block">—</p>
+      <button id="revealScoreBtn" type="button" aria-label="Reveal my encrypted score" disabled>
+        ⭐ Reveal my score
+      </button>
+      <p id="revealedScore" class="revealed" aria-live="polite"></p>
+    </section>
+
+    <!-- Paytable -->
+    <section class="panel" aria-labelledby="payTitle">
+      <h2 id="payTitle">🎁 Paytable</h2>
+      <ul class="paytable">
+        <li><span class="pay-symbols">🎅 🎅 🎅</span> <strong>Santa jackpot</strong> — the biggest prize in the workshop!</li>
+        <li><span class="pay-symbols">🦌 🦌 🦌</span> / <span class="pay-symbols">🎄 🎄 🎄</span> / <span class="pay-symbols">🎁 🎁 🎁</span> / <span class="pay-symbols">⭐ ⭐ ⭐</span> / <span class="pay-symbols">🔔 🔔 🔔</span> Three of a kind — a big prize.</li>
+        <li><span class="pay-symbols">🎅 🎅 ❔</span> Any pair — a small prize.</li>
+        <li><span class="pay-symbols">🦌 🎄 🔔</span> No match — better luck on the next sleigh ride.</li>
+      </ul>
+      <p class="panel-hint">Prize points are computed inside the encrypted contract state and added to your encrypted score.</p>
+    </section>
+
+    <!-- How it works -->
+    <section class="panel" aria-labelledby="howTitle">
+      <h2 id="howTitle">🦌 How it works</h2>
+      <ol class="steps">
+        <li><strong>Spin.</strong> You call <code>spin()</code> on Sepolia. The contract draws three reels and computes your prize entirely on encrypted values (<code>euint8</code> / <code>euint32</code>) with Zama FHEVM.</li>
+        <li><strong>Stay secret.</strong> On-chain observers see only ciphertext handles and a <code>Spin</code> event — never your symbols, prize, or score.</li>
+        <li><strong>Reveal.</strong> You sign an EIP-712 request; the Zama relayer SDK performs user decryption, and the clear result appears only in your browser.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>🎅 Santa's Secret Slots · Built for the Zama Developer Program Season 5 — Confidential Gaming · Sepolia testnet, no real funds.</p>
+    <p id="contractLine" class="contract-line"></p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
